@@ -1,0 +1,9 @@
+.env
+.env.local
+cookies*.json
+*cookies*.json
+tiktok_queue.json
+temp_*
+node_modules/
+.DS_Store
+Thumbs.db
