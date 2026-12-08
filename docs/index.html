@@ -1,0 +1,762 @@
+<!DOCTYPE html>
+<html lang="th">
+<head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <title>TikTok AI Automation Engine — Live Interactive Demo</title>
+    <link href="https://fonts.googleapis.com/css2?family=Prompt:wght@300;400;500;600;700;800&family=JetBrains+Mono:wght@400;600&display=swap" rel="stylesheet" />
+    <style>
+        :root {
+            --bg: #070b14;
+            --card-bg: #111827;
+            --card-inner: #0b1120;
+            --border: #1f2937;
+            --border-glow: #374151;
+            --text: #f8fafc;
+            --text-muted: #94a3b8;
+            --primary: #6366f1;
+            --success: #10b981;
+            --danger: #ef4444;
+            --warning: #f59e0b;
+            --vibes: #8b5cf6;
+            --meta: #0064e0;
+            --tiktok: #fe2c55;
+            --cyan: #22d3ee;
+        }
+        * { box-sizing: border-box; margin: 0; padding: 0; font-family: 'Prompt', sans-serif; }
+        body { background: var(--bg); color: var(--text); line-height: 1.5; min-height: 100vh; }
+
+        /* Top Demo Banner */
+        .demo-banner {
+            background: linear-gradient(90deg, rgba(99, 102, 241, 0.2), rgba(139, 92, 246, 0.2), rgba(254, 44, 85, 0.16));
+            border-bottom: 1px solid rgba(139, 92, 246, 0.35);
+            padding: 10px 20px;
+            display: flex; flex-wrap: wrap; justify-content: space-between; align-items: center; gap: 10px;
+            font-size: 13px;
+        }
+        .demo-banner-left { display: flex; align-items: center; gap: 10px; }
+        .demo-pill {
+            background: rgba(16, 185, 129, 0.18); color: #34d399; border: 1px solid #10b981;
+            padding: 2px 10px; border-radius: 999px; font-size: 11px; font-weight: 700;
+        }
+        .demo-banner-actions { display: flex; align-items: center; gap: 8px; }
+
+        .container { max-width: 1180px; margin: 0 auto; padding: 20px; }
+
+        header {
+            display: flex; flex-wrap: wrap; justify-content: space-between; align-items: center; gap: 14px;
+            margin-bottom: 20px; padding-bottom: 16px; border-bottom: 1px solid var(--border);
+        }
+        .logo { font-size: 21px; font-weight: 700; display: flex; align-items: center; gap: 10px; flex-wrap: wrap; }
+        .badge { padding: 4px 10px; border-radius: 999px; font-size: 12px; font-weight: 600; display: inline-flex; align-items: center; gap: 5px; }
+        .badge-live { background: rgba(16, 185, 129, 0.16); color: var(--success); border: 1px solid var(--success); }
+        .badge-pending { background: rgba(245, 158, 11, 0.18); color: var(--warning); border: 1px solid var(--warning); }
+        .badge-error { background: rgba(239, 68, 68, 0.18); color: var(--danger); border: 1px solid var(--danger); }
+        .badge-running { background: rgba(34, 211, 238, 0.18); color: var(--cyan); border: 1px solid var(--cyan); }
+        .pulse { width: 8px; height: 8px; border-radius: 50%; background: var(--success); box-shadow: 0 0 8px var(--success); animation: pulseAnim 1.8s infinite; }
+        @keyframes pulseAnim { 0%, 100% { opacity: 1; } 50% { opacity: 0.4; } }
+
+        .channel-switcher {
+            display: flex; align-items: center; gap: 6px;
+            background: var(--card-bg); padding: 5px; border-radius: 10px; border: 1px solid var(--border);
+        }
+        .ch-btn {
+            background: transparent; color: var(--text-muted); border: none; padding: 6px 12px;
+            border-radius: 7px; font-size: 13px; font-weight: 600; cursor: pointer; transition: 0.15s;
+        }
+        .ch-btn.active { background: var(--primary); color: white; }
+
+        .grid-2 { display: grid; grid-template-columns: repeat(auto-fit, minmax(340px, 1fr)); gap: 16px; margin-bottom: 18px; }
+        .card { background: var(--card-bg); border: 1px solid var(--border); border-radius: 14px; padding: 18px; }
+        .card-title { font-size: 15px; font-weight: 600; margin-bottom: 14px; display: flex; justify-content: space-between; align-items: center; gap: 8px; flex-wrap: wrap; }
+
+        button, .btn {
+            background: var(--primary); color: white; border: none; padding: 8px 14px; border-radius: 8px;
+            font-size: 13px; font-weight: 500; cursor: pointer; display: inline-flex; align-items: center; justify-content: center; gap: 6px;
+            text-decoration: none; transition: 0.15s;
+        }
+        button:hover, .btn:hover { opacity: 0.9; transform: translateY(-1px); }
+        button:disabled { opacity: 0.5; cursor: not-allowed; transform: none; }
+        .btn-vibes { background: var(--vibes); }
+        .btn-meta { background: var(--meta); }
+        .btn-tiktok { background: var(--tiktok); }
+        .btn-secondary { background: #334155; }
+        .btn-danger { background: #dc2626; }
+        .btn-dark-danger { background: #450a0a; color: #fca5a5; border: 1px solid #991b1b; }
+        .btn-success { background: var(--success); font-weight: 600; }
+        .btn-sm { padding: 5px 10px; font-size: 12px; border-radius: 6px; }
+        .btn-outline { background: transparent; border: 1px solid #475569; color: #e2e8f0; }
+
+        /* Pipeline Simulator */
+        .pipeline-card {
+            background: linear-gradient(180deg, rgba(17, 24, 39, 0.98), rgba(15, 23, 42, 0.95));
+            border: 1px solid rgba(99, 102, 241, 0.35);
+            margin-bottom: 18px;
+        }
+        .product-picker { display: flex; flex-wrap: wrap; gap: 10px; align-items: center; margin-bottom: 16px; }
+        .prod-chip {
+            background: var(--card-inner); border: 1px solid var(--border-glow); color: #cbd5e1;
+            padding: 8px 14px; border-radius: 10px; font-size: 13px; cursor: pointer; transition: 0.15s;
+            display: flex; align-items: center; gap: 8px;
+        }
+        .prod-chip.active { border-color: var(--cyan); background: rgba(34, 211, 238, 0.12); color: white; }
+
+        .steps-row {
+            display: grid; grid-template-columns: repeat(auto-fit, minmax(210px, 1fr)); gap: 12px;
+        }
+        .step-box {
+            background: var(--card-inner); border: 1px solid var(--border); border-radius: 12px;
+            padding: 14px; position: relative; transition: 0.25s;
+        }
+        .step-box.active { border-color: var(--cyan); box-shadow: 0 0 18px rgba(34, 211, 238, 0.18); }
+        .step-box.done { border-color: var(--success); background: rgba(16, 185, 129, 0.06); }
+        .step-head { display: flex; justify-content: space-between; align-items: center; margin-bottom: 6px; font-size: 13px; font-weight: 700; }
+        .step-desc { font-size: 12px; color: var(--text-muted); min-height: 36px; }
+        .progress-track { height: 4px; background: #1e293b; border-radius: 4px; margin-top: 10px; overflow: hidden; }
+        .progress-fill { height: 100%; width: 0%; background: linear-gradient(90deg, var(--cyan), var(--vibes)); transition: width 0.35s ease; }
+        .step-box.done .progress-fill { width: 100%; background: var(--success); }
+
+        /* Stats & Cookies */
+        .stat-group { display: grid; grid-template-columns: repeat(3, 1fr); gap: 10px; text-align: center; }
+        .stat-box { background: var(--card-inner); padding: 12px; border-radius: 10px; border: 1px solid rgba(255,255,255,0.05); }
+        .stat-num { font-size: 24px; font-weight: 700; }
+        .stat-label { font-size: 11px; color: var(--text-muted); margin-top: 2px; }
+        .cookie-row { display: flex; justify-content: space-between; align-items: center; padding: 10px 0; border-bottom: 1px solid rgba(255,255,255,0.05); gap: 8px; flex-wrap: wrap; }
+        .cookie-row:last-child { border-bottom: none; }
+        .cookie-name { font-weight: 600; font-size: 14px; margin-bottom: 3px; }
+
+        /* Terminal */
+        .filter-bar {
+            display: flex; flex-wrap: wrap; gap: 8px; margin-bottom: 10px; align-items: center;
+            background: rgba(0,0,0,0.28); padding: 7px 12px; border-radius: 8px; border: 1px solid rgba(255,255,255,0.05);
+        }
+        .terminal-box {
+            background: #050811; border: 1px solid #1e293b; border-radius: 10px; padding: 12px;
+            height: 270px; overflow-y: auto; font-family: 'JetBrains Mono', 'Consolas', monospace; font-size: 12px; line-height: 1.65;
+        }
+        .log-line { padding: 2px 0; border-bottom: 1px solid rgba(255,255,255,0.03); word-break: break-word; }
+        .log-time { color: #64748b; margin-right: 8px; }
+        .log-green { color: #34d399; }
+        .log-red { color: #f87171; font-weight: 600; }
+        .log-yellow { color: #fbbf24; }
+        .log-purple { color: #c084fc; }
+        .log-blue { color: #60a5fa; }
+        .log-cyan { color: #22d3ee; }
+
+        /* Queue Table */
+        .queue-table { width: 100%; border-collapse: collapse; font-size: 13px; }
+        .queue-table th { text-align: left; padding: 9px; background: rgba(15, 23, 42, 0.9); color: var(--text-muted); font-size: 11px; }
+        .queue-table td { padding: 9px; border-bottom: 1px solid rgba(255,255,255,0.05); }
+
+        /* LINE Toast Popup */
+        .line-toast-stack {
+            position: fixed; bottom: 20px; right: 20px; z-index: 9999;
+            display: flex; flex-direction: column; gap: 10px; max-width: 360px;
+        }
+        .line-toast {
+            background: #064e3b; border: 1px solid #10b981; border-radius: 14px; padding: 14px 16px;
+            box-shadow: 0 20px 45px rgba(0,0,0,0.6); animation: slideUp 0.25s ease;
+        }
+        .line-toast.alert { background: #450a0a; border-color: #ef4444; }
+        .line-toast-title { font-size: 13px; font-weight: 700; display: flex; justify-content: space-between; align-items: center; gap: 14px; margin-bottom: 4px; }
+        .line-toast-body { font-size: 12px; color: #d1fae5; white-space: pre-line; line-height: 1.45; }
+        .line-toast.alert .line-toast-body { color: #fee2e2; }
+        @keyframes slideUp { from { opacity: 0; transform: translateY(16px); } to { opacity: 1; transform: translateY(0); } }
+
+        /* Simulated Login Browser Modal */
+        .modal-backdrop {
+            position: fixed; inset: 0; background: rgba(2, 6, 23, 0.78); backdrop-filter: blur(4px);
+            display: none; align-items: center; justify-content: center; z-index: 10000; padding: 20px;
+        }
+        .modal-backdrop.open { display: flex; }
+        .modal-win {
+            width: 100%; max-width: 560px; background: #0f172a; border: 1px solid #334155;
+            border-radius: 16px; overflow: hidden; box-shadow: 0 25px 60px rgba(0,0,0,0.75);
+        }
+        .modal-bar {
+            background: #1e293b; padding: 10px 14px; display: flex; justify-content: space-between; align-items: center; font-size: 12px; color: #cbd5e1;
+        }
+        .modal-body { padding: 28px 22px; text-align: center; position: relative; min-height: 240px; display: flex; flex-direction: column; justify-content: center; align-items: center; gap: 14px; }
+        .floating-save-btn {
+            background: #7c3aed; border: 3px solid white; padding: 10px 20px; border-radius: 10px;
+            font-weight: 700; font-size: 14px; box-shadow: 0 6px 20px rgba(124, 58, 237, 0.5);
+        }
+    </style>
+</head>
+<body>
+    <!-- Top Interactive Demo Bar -->
+    <div class="demo-banner">
+        <div class="demo-banner-left">
+            <span class="demo-pill">INTERACTIVE SANDBOX</span>
+            <span id="txt-banner">จำลองการทำงานระบบจริงบนเบราว์เซอร์ (คลิกทดสอบปุ่มต่างๆ ได้ทันที — ไม่มีข้อมูลลับจริง)</span>
+        </div>
+        <div class="demo-banner-actions">
+            <button class="btn-sm btn-outline" onclick="toggleLang()" id="btn-lang">🌐 EN / ไทย</button>
+            <a href="https://github.com/dangerinw/tiktok-ai-automation-showcase" target="_blank" class="btn btn-sm btn-secondary">⬅️ GitHub Repo</a>
+        </div>
+    </div>
+
+    <div class="container">
+        <header>
+            <div class="logo">
+                <span>🤖 TikTok Automation</span>
+                <span class="badge badge-live"><span class="pulse"></span><span id="active-account-badge">Channel A (Port 3663)</span></span>
+            </div>
+            <div class="channel-switcher">
+                <button class="ch-btn active" id="ch-btn-main" onclick="switchChannel('main')">Channel A (:3663)</button>
+                <button class="ch-btn" id="ch-btn-b" onclick="switchChannel('channel_b')">Channel B (:3333)</button>
+            </div>
+        </header>
+
+        <!-- End-to-End AI Pipeline Simulator -->
+        <div class="card pipeline-card">
+            <div class="card-title">
+                <span id="txt-sim-title">⚡ ทดสอบจำลอง Pipeline เจนคลิป AI &amp; โพสต์ TikTok อัตโนมัติ</span>
+                <button class="btn-success" id="btn-run-pipeline" onclick="runPipelineDemo()">🚀 เริ่มจำลอง Pipeline เต็มรูปแบบ</button>
+            </div>
+            <div class="product-picker" id="product-picker"></div>
+            <div class="steps-row">
+                <div class="step-box" id="step-1">
+                    <div class="step-head"><span>1. Meta.ai</span><span id="s1-badge" class="badge badge-secondary">Ready</span></div>
+                    <div class="step-desc" id="s1-desc">อัปโหลดรูปสินค้าต้นฉบับ + ปรับฉากสตูดิโอความคมชัดสูง</div>
+                    <div class="progress-track"><div class="progress-fill" id="s1-bar"></div></div>
+                </div>
+                <div class="step-box" id="step-2">
+                    <div class="step-head"><span>2. Vibes.ai (~35s)</span><span id="s2-badge" class="badge badge-secondary">Ready</span></div>
+                    <div class="step-desc" id="s2-desc">ทำภาพเคลื่อนไหว Auto Animate + ดึงไฟล์ .mp4 ผ่าน Sniffer</div>
+                    <div class="progress-track"><div class="progress-fill" id="s2-bar"></div></div>
+                </div>
+                <div class="step-box" id="step-3">
+                    <div class="step-head"><span>3. TikTok Studio</span><span id="s3-badge" class="badge badge-secondary">Ready</span></div>
+                    <div class="step-desc" id="s3-desc">อัปโหลดคลิป + ปักตะกร้า Product ID + เปิดป้าย AIGC</div>
+                    <div class="progress-track"><div class="progress-fill" id="s3-bar"></div></div>
+                </div>
+                <div class="step-box" id="step-4">
+                    <div class="step-head"><span>4. LINE Messaging API</span><span id="s4-badge" class="badge badge-secondary">Ready</span></div>
+                    <div class="step-desc" id="s4-desc">ส่งแจ้งเตือนผลโพสต์เข้า LINE ทันทีแบบ Real-time</div>
+                    <div class="progress-track"><div class="progress-fill" id="s4-bar"></div></div>
+                </div>
+            </div>
+        </div>
+
+        <div class="grid-2">
+            <!-- Queue Overview Card -->
+            <div class="card">
+                <div class="card-title">
+                    <span id="txt-queue-title">📊 สถานะคิวงาน (Queue Overview)</span>
+                    <div style="display:flex; gap:6px;">
+                        <button class="btn-sm btn-secondary" onclick="addDemoTask()">➕ เพิ่มคิว</button>
+                        <button class="btn-sm btn-outline" onclick="resetDemoState()">🔄 รีเซ็ต Demo</button>
+                    </div>
+                </div>
+                <div class="stat-group">
+                    <div class="stat-box">
+                        <div class="stat-num" id="queue-total">0</div>
+                        <div class="stat-label" id="lbl-total">งานทั้งหมด</div>
+                    </div>
+                    <div class="stat-box">
+                        <div class="stat-num" style="color: var(--warning);" id="queue-pending">0</div>
+                        <div class="stat-label" id="lbl-pending">รอดำเนินการ</div>
+                    </div>
+                    <div class="stat-box">
+                        <div class="stat-num" style="color: var(--danger);" id="queue-errors">0</div>
+                        <div class="stat-label" id="lbl-errors">เคยติด Error</div>
+                    </div>
+                </div>
+                <div style="margin-top: 12px;">
+                    <button class="btn-success" style="width: 100%; padding: 11px; font-size: 14px;" id="btn-run-next" onclick="runQueueNext()">🎬 สั่งรันงานถัดไปในคิวทันที (Run Queue)</button>
+                </div>
+                <div style="margin-top: 8px; display: grid; grid-template-columns: 1fr 1fr; gap: 8px;">
+                    <button class="btn-sm btn-danger" onclick="resetAllErrors()">🔄 ปลดล็อค Error เป็น PENDING</button>
+                    <button class="btn-sm btn-dark-danger" onclick="clearAllQueue()">🗑️ ล้างข้อมูลคิวทั้งหมด</button>
+                </div>
+            </div>
+
+            <!-- Cookie Pools Card -->
+            <div class="card">
+                <div class="card-title">
+                    <span id="txt-cookie-title">🍪 คุกกี้ &amp; บัญชีสำรอง (Cookie Pools)</span>
+                    <button class="btn-sm btn-outline" onclick="simulateAuthAlert()">🚨 จำลอง Cookie หลุด</button>
+                </div>
+
+                <div class="cookie-row">
+                    <div>
+                        <div class="cookie-name">🟣 Vibes.ai</div>
+                        <span id="status-vibes" class="badge" style="background:#8b5cf620; color:#c084fc;">Slot 1/3</span>
+                    </div>
+                    <div style="display:flex; gap:5px;">
+                        <button class="btn-sm btn-secondary" onclick="rotateCookie('vibes')">🔄 สลับ Slot</button>
+                        <button class="btn-sm btn-vibes" onclick="openLoginModal('Vibes.ai', '#7c3aed')">🔑 Login</button>
+                    </div>
+                </div>
+
+                <div class="cookie-row">
+                    <div>
+                        <div class="cookie-name">🔵 Meta.ai</div>
+                        <span id="status-meta" class="badge" style="background:#0064e020; color:#38bdf8;">Slot 1/2</span>
+                    </div>
+                    <div style="display:flex; gap:5px;">
+                        <button class="btn-sm btn-secondary" onclick="rotateCookie('meta')">🔄 สลับ Slot</button>
+                        <button class="btn-sm btn-meta" onclick="openLoginModal('Meta.ai', '#0064e0')">🔑 Login</button>
+                    </div>
+                </div>
+
+                <div class="cookie-row">
+                    <div>
+                        <div class="cookie-name">🔴 TikTok Creator</div>
+                        <span id="status-tiktok" class="badge" style="background:rgba(16,185,129,0.16); color:#34d399;">Active (Slot 1/1)</span>
+                    </div>
+                    <div>
+                        <button class="btn-sm btn-tiktok" onclick="openLoginModal('TikTok Creator', '#fe2c55')">🔑 Login TikTok</button>
+                    </div>
+                </div>
+
+                <div style="margin-top: 10px; background: rgba(16, 185, 129, 0.08); border: 1px solid rgba(16, 185, 129, 0.25); border-radius: 8px; padding: 8px 12px; display:flex; justify-content:space-between; align-items:center; font-size:12px;">
+                    <span>⚡ Vibes Mode: <b style="color:#34d399;">Auto Animate (~35s)</b></span>
+                    <span style="color:#6ee7b7;">Zero Timeout Fallback</span>
+                </div>
+            </div>
+        </div>
+
+        <!-- Live Terminal Logs -->
+        <div class="card" style="margin-bottom: 18px;">
+            <div class="card-title">
+                <div style="display: flex; align-items: center; gap: 8px;">
+                    <span id="txt-log-title">📜 บันทึกการทำงานสดจากเซิร์ฟเวอร์ (Live Terminal Logs)</span>
+                    <span class="badge badge-live" style="font-size: 11px;">LIVE STREAMING</span>
+                </div>
+                <div style="display: flex; align-items: center; gap: 10px; font-size: 12px; color: var(--text-muted);">
+                    <label style="cursor: pointer;"><input type="checkbox" id="autoscroll-chk" checked /> Auto-scroll</label>
+                    <button class="btn-sm btn-secondary" onclick="clearTerminal()">ล้างจอ</button>
+                </div>
+            </div>
+            <div class="filter-bar">
+                <span style="font-size: 12px; color: var(--text-muted);">แสดง Log:</span>
+                <button id="btn-filter-this" class="btn-sm btn-vibes" onclick="setLogFilter('this')">🎯 เฉพาะช่องนี้</button>
+                <button id="btn-filter-all" class="btn-sm btn-secondary" onclick="setLogFilter('all')">🌐 รวมทุกช่อง (All)</button>
+            </div>
+            <div id="log-terminal" class="terminal-box"></div>
+        </div>
+
+        <!-- Queue Preview Table -->
+        <div class="card">
+            <div class="card-title">
+                <span id="txt-table-title">📋 รายการงานในคิว (Queue Preview)</span>
+            </div>
+            <div style="overflow-x: auto;">
+                <table class="queue-table">
+                    <thead>
+                        <tr>
+                            <th>ชื่อคลิป (Title)</th>
+                            <th>รหัสสินค้า (Product ID)</th>
+                            <th>สถานะ</th>
+                            <th>จัดการ</th>
+                        </tr>
+                    </thead>
+                    <tbody id="queue-body"></tbody>
+                </table>
+            </div>
+        </div>
+    </div>
+
+    <!-- LINE Toast Container -->
+    <div class="line-toast-stack" id="toast-stack"></div>
+
+    <!-- Interactive Login Overlay Modal -->
+    <div class="modal-backdrop" id="login-modal">
+        <div class="modal-win">
+            <div class="modal-bar">
+                <span id="modal-url">https://vibes.ai — Puppeteer Interactive Session</span>
+                <button class="btn-sm btn-secondary" onclick="closeLoginModal()">✖</button>
+            </div>
+            <div class="modal-body">
+                <div style="font-size: 36px;">🌐</div>
+                <h3 id="modal-heading">หน้าต่างเบราว์เซอร์สำหรับ Login อัตโนมัติ</h3>
+                <p style="font-size: 13px; color: var(--text-muted); max-width: 420px;">
+                    ในระบบจริง บอทจะเปิดหน้าต่าง Chrome แยกของช่องนั้นขึ้นมาให้คุณสแกน QR / ล็อกอิน แล้วกดปุ่มลอยด้านบนขวาเพื่อบันทึก Session Cookie ผ่าน Chrome DevTools Protocol (CDP) ทันที
+                </p>
+                <button class="floating-save-btn" id="modal-save-btn" onclick="saveSimulatedCookie()">
+                    🟣 SAVE COOKIES (SLOT #1) &amp; CLOSE
+                </button>
+            </div>
+        </div>
+    </div>
+
+    <script>
+        let lang = 'th';
+        let currentChannel = 'main';
+        let logFilter = 'this';
+        let isSimulating = false;
+        let selectedProductIdx = 0;
+
+        const demoProducts = [
+            { name: 'Organic Pea Protein', file: 'products/01.jpg', productId: '1732282094851033475', prompt: 'Minimalist studio lighting, floating droplets, 8k photorealistic' },
+            { name: 'Ceramic Aroma Diffuser', file: 'products/02.jpg', productId: '1730262949798840924', prompt: 'Warm wooden table, gentle mist, cinematic soft light' },
+            { name: 'Wireless Desk Lamp', file: 'products/03.jpg', productId: '1731399565934036730', prompt: 'Modern dark workspace, subtle ambient glow, smooth rotation' }
+        ];
+
+        const initialChannelState = () => ({
+            main: {
+                label: 'Channel A (Port 3663)',
+                tag: '[CHANNEL-A]',
+                vibes: { active: 1, total: 3 },
+                meta: { active: 1, total: 2 },
+                queue: [
+                    { id: '101', title: 'Minimalist Ceramic Diffuser Review', product_id: '1730262949798840924', status: 'PENDING' },
+                    { id: '102', title: 'Wireless Desk Lamp Unboxing', product_id: '1731399565934036730', status: 'PENDING' },
+                    { id: '103', title: 'Portable Espresso Maker Demo', product_id: '1730692724697172852', status: 'ERROR' }
+                ]
+            },
+            channel_b: {
+                label: 'Channel B (Port 3333)',
+                tag: '[CHANNEL-B]',
+                vibes: { active: 2, total: 3 },
+                meta: { active: 2, total: 2 },
+                queue: [
+                    { id: '201', title: 'Organic Pea Protein Smoothie Clip', product_id: '1732282094851033475', status: 'PENDING' },
+                    { id: '202', title: 'Insulated Tumbler Outdoor Test', product_id: '1731893169175299299', status: 'PENDING' }
+                ]
+            }
+        });
+
+        let state = initialChannelState();
+        let logs = [
+            { time: nowTime(), channel: 'main', text: '🤖 [CHANNEL-A] Server online at http://localhost:3663' },
+            { time: nowTime(), channel: 'channel_b', text: '🤖 [CHANNEL-B] Server online at http://localhost:3333' },
+            { time: nowTime(), channel: 'main', text: '✅ [CHANNEL-A] LINE Messaging API & Cookie Pool initialized.' },
+            { time: nowTime(), channel: 'channel_b', text: '✅ [CHANNEL-B] Ready to receive n8n / REST automation jobs.' }
+        ];
+
+        function nowTime() {
+            return new Date().toLocaleTimeString('th-TH', { hour12: false });
+        }
+
+        function addLog(channel, text) {
+            logs.push({ time: nowTime(), channel, text });
+            if (logs.length > 150) logs.shift();
+            renderLogs();
+        }
+
+        function renderProductPicker() {
+            const container = document.getElementById('product-picker');
+            container.innerHTML = demoProducts.map((p, idx) =>
+                `<div class="prod-chip ${idx === selectedProductIdx ? 'active' : ''}" onclick="selectProduct(${idx})">
+                    <span>🖼️</span>
+                    <div>
+                        <div style="font-weight:600;">${p.name}</div>
+                        <div style="font-size:11px; color:#94a3b8;">ID: ${p.productId.slice(0, 10)}...</div>
+                    </div>
+                </div>`
+            ).join('');
+        }
+
+        function selectProduct(idx) {
+            selectedProductIdx = idx;
+            renderProductPicker();
+        }
+
+        function switchChannel(ch) {
+            currentChannel = ch;
+            document.getElementById('ch-btn-main').className = ch === 'main' ? 'ch-btn active' : 'ch-btn';
+            document.getElementById('ch-btn-b').className = ch === 'channel_b' ? 'ch-btn active' : 'ch-btn';
+            renderAll();
+        }
+
+        function setLogFilter(mode) {
+            logFilter = mode;
+            document.getElementById('btn-filter-this').className = mode === 'this' ? 'btn-sm btn-vibes' : 'btn-sm btn-secondary';
+            document.getElementById('btn-filter-all').className = mode === 'all' ? 'btn-sm btn-vibes' : 'btn-sm btn-secondary';
+            renderLogs();
+        }
+
+        function renderAll() {
+            const acc = state[currentChannel];
+            document.getElementById('active-account-badge').innerText = acc.label;
+            const total = acc.queue.length;
+            const pending = acc.queue.filter(q => q.status === 'PENDING').length;
+            const errors = acc.queue.filter(q => q.status === 'ERROR').length;
+            document.getElementById('queue-total').innerText = total;
+            document.getElementById('queue-pending').innerText = pending;
+            document.getElementById('queue-errors').innerText = errors;
+
+            document.getElementById('status-vibes').innerText = `Slot ${acc.vibes.active}/${acc.vibes.total}`;
+            document.getElementById('status-meta').innerText = `Slot ${acc.meta.active}/${acc.meta.total}`;
+
+            renderTable();
+            renderLogs();
+        }
+
+        function renderTable() {
+            const tbody = document.getElementById('queue-body');
+            const queue = state[currentChannel].queue;
+            if (queue.length === 0) {
+                tbody.innerHTML = `<tr><td colspan="4" style="text-align:center; color:#64748b;">${lang === 'th' ? 'ไม่มีรายการงานในคิว' : 'Queue is empty'}</td></tr>`;
+                return;
+            }
+            tbody.innerHTML = queue.map(task => {
+                const badgeCls = task.status === 'PENDING' ? 'badge-pending' : (task.status === 'PROCESSING' ? 'badge-running' : 'badge-error');
+                const label = task.status === 'PENDING' ? (lang === 'th' ? 'รอดำเนินการ' : 'PENDING') : (task.status === 'PROCESSING' ? (lang === 'th' ? 'กำลังโพสต์...' : 'POSTING...') : (lang === 'th' ? 'ติด Error' : 'ERROR'));
+                return `<tr>
+                    <td>${task.title}</td>
+                    <td><code>${task.product_id}</code></td>
+                    <td><span class="badge ${badgeCls}">${label}</span></td>
+                    <td>${task.status === 'ERROR' ? `<button class="btn-sm btn-secondary" onclick="unlockTask('${task.id}')">🔄 ปลดล็อค</button>` : '-'}</td>
+                </tr>`;
+            }).join('');
+        }
+
+        function colorize(text) {
+            let cls = '';
+            if (text.includes('✅') || text.includes('🎉') || text.includes('สำเร็จ')) cls = 'log-green';
+            else if (text.includes('❌') || text.includes('ERROR') || text.includes('หลุด')) cls = 'log-red';
+            else if (text.includes('⚠️') || text.includes('🔄')) cls = 'log-yellow';
+            else if (text.includes('🟣') || text.includes('Vibes')) cls = 'log-purple';
+            else if (text.includes('🔵') || text.includes('Meta')) cls = 'log-blue';
+            else if (text.includes('⚡') || text.includes('🛒')) cls = 'log-cyan';
+            return `<span class="${cls}">${text}</span>`;
+        }
+
+        function renderLogs() {
+            const term = document.getElementById('log-terminal');
+            const filtered = logFilter === 'all' ? logs : logs.filter(l => l.channel === currentChannel);
+            term.innerHTML = filtered.map(l =>
+                `<div class="log-line"><span class="log-time">[${l.time}]</span> ${colorize(l.text)}</div>`
+            ).join('') || '<div style="color:#64748b;">Waiting for logs...</div>';
+            if (document.getElementById('autoscroll-chk').checked) {
+                term.scrollTop = term.scrollHeight;
+            }
+        }
+
+        function showToast(title, body, isAlert = false) {
+            const stack = document.getElementById('toast-stack');
+            const el = document.createElement('div');
+            el.className = 'line-toast' + (isAlert ? ' alert' : '');
+            el.innerHTML = `<div class="line-toast-title"><span>${title}</span><span style="cursor:pointer" onclick="this.parentElement.parentElement.remove()">✖</span></div><div class="line-toast-body">${body}</div>`;
+            stack.appendChild(el);
+            setTimeout(() => { if (el.parentElement) el.remove(); }, 6000);
+        }
+
+        const sleep = ms => new Promise(r => setTimeout(r, ms));
+
+        async function runPipelineDemo() {
+            if (isSimulating) return;
+            isSimulating = true;
+            const btn = document.getElementById('btn-run-pipeline');
+            btn.disabled = true;
+
+            const prod = demoProducts[selectedProductIdx];
+            const acc = state[currentChannel];
+
+            // Reset pipeline cards
+            for (let i = 1; i <= 4; i++) {
+                document.getElementById(`step-${i}`).className = 'step-box';
+                document.getElementById(`s${i}-bar`).style.width = '0%';
+                document.getElementById(`s${i}-badge`).innerText = 'Waiting';
+            }
+
+            // Stage 1: Meta.ai
+            document.getElementById('step-1').className = 'step-box active';
+            document.getElementById('s1-badge').innerText = 'Running...';
+            document.getElementById('s1-bar').style.width = '65%';
+            addLog(currentChannel, `${acc.tag} 🎬 POST /api/generate -> ${prod.file}`);
+            addLog(currentChannel, `🔵 [${currentChannel}] Loaded Meta cookies [Slot ${acc.meta.active}/${acc.meta.total}]`);
+            await sleep(900);
+            document.getElementById('s1-bar').style.width = '100%';
+            document.getElementById('step-1').className = 'step-box done';
+            document.getElementById('s1-badge').innerText = 'Done';
+            addLog(currentChannel, `✅ [${currentChannel}] Meta.ai enhanced image downloaded!`);
+
+            // Stage 2: Vibes.ai
+            document.getElementById('step-2').className = 'step-box active';
+            document.getElementById('s2-badge').innerText = 'Animating...';
+            document.getElementById('s2-bar').style.width = '55%';
+            addLog(currentChannel, `🟣 [${currentChannel}] Uploading to Vibes.ai Studio [Slot ${acc.vibes.active}/${acc.vibes.total}]`);
+            addLog(currentChannel, `⚡ [Fast Mode] Triggering Auto animate (~35s)...`);
+            await sleep(1100);
+            document.getElementById('s2-bar').style.width = '100%';
+            document.getElementById('step-2').className = 'step-box done';
+            document.getElementById('s2-badge').innerText = '35s Done';
+            addLog(currentChannel, `🎉 [VIBES SNIFFER] Captured rendered .mp4 video stream!`);
+
+            // Stage 3: Enqueue + TikTok Studio
+            const newTask = {
+                id: String(Date.now()).slice(-5),
+                title: `${prod.name} Showcase`,
+                product_id: prod.productId,
+                status: 'PROCESSING'
+            };
+            acc.queue.unshift(newTask);
+            renderAll();
+
+            document.getElementById('step-3').className = 'step-box active';
+            document.getElementById('s3-badge').innerText = 'Posting...';
+            document.getElementById('s3-bar').style.width = '60%';
+            addLog(currentChannel, `🛒 [TikTok] Uploading video & linking Product ID #${prod.productId}...`);
+            addLog(currentChannel, `🤖 [TikTok] AIGC AI-Generated Content toggle: ON`);
+            await sleep(1000);
+            acc.queue.shift();
+            renderAll();
+            document.getElementById('s3-bar').style.width = '100%';
+            document.getElementById('step-3').className = 'step-box done';
+            document.getElementById('s3-badge').innerText = 'Published';
+            addLog(currentChannel, `✅ ${acc.tag} Published "${newTask.title}" successfully!`);
+
+            // Stage 4: LINE Alert
+            document.getElementById('step-4').className = 'step-box active';
+            document.getElementById('s4-badge').innerText = 'Sending...';
+            document.getElementById('s4-bar').style.width = '80%';
+            await sleep(450);
+            document.getElementById('s4-bar').style.width = '100%';
+            document.getElementById('step-4').className = 'step-box done';
+            document.getElementById('s4-badge').innerText = 'Sent';
+            addLog(currentChannel, `📲 [LINE Messaging API] Push notification delivered!`);
+
+            showToast(
+                '💬 LINE Messaging API — โพสต์สำเร็จ!',
+                `🏢 ช่อง: ${acc.label}\n🎬 คลิป: ${newTask.title}\n🛒 ตะกร้า ID: ${prod.productId}`
+            );
+
+            btn.disabled = false;
+            isSimulating = false;
+        }
+
+        async function runQueueNext() {
+            const acc = state[currentChannel];
+            const idx = acc.queue.findIndex(q => q.status === 'PENDING');
+            if (idx === -1) {
+                addLog(currentChannel, `⚠️ ${acc.tag} No PENDING tasks in queue.`);
+                return;
+            }
+            const task = acc.queue[idx];
+            task.status = 'PROCESSING';
+            renderAll();
+            addLog(currentChannel, `🎬 ${acc.tag} Processing queued task: ${task.title}`);
+            await sleep(1000);
+            addLog(currentChannel, `🛒 [TikTok] Attached Product ID #${task.product_id} & published!`);
+            acc.queue.splice(idx, 1);
+            renderAll();
+            showToast('💬 LINE Alert — คิวงานสำเร็จ!', `โพสต์คลิป "${task.title}" เรียบร้อยแล้ว`);
+        }
+
+        function addDemoTask() {
+            const prod = demoProducts[Math.floor(Math.random() * demoProducts.length)];
+            state[currentChannel].queue.push({
+                id: String(Date.now()).slice(-5),
+                title: `${prod.name} Promo #${Math.floor(Math.random() * 90 + 10)}`,
+                product_id: prod.productId,
+                status: 'PENDING'
+            });
+            addLog(currentChannel, `📥 ${state[currentChannel].tag} POST /api/queue -> Enqueued "${prod.name}"`);
+            renderAll();
+        }
+
+        function unlockTask(id) {
+            const task = state[currentChannel].queue.find(t => t.id === id);
+            if (task) {
+                task.status = 'PENDING';
+                addLog(currentChannel, `🔄 ${state[currentChannel].tag} Unlocked task #${id} -> PENDING`);
+                renderAll();
+            }
+        }
+
+        function resetAllErrors() {
+            let count = 0;
+            state[currentChannel].queue.forEach(t => { if (t.status === 'ERROR') { t.status = 'PENDING'; count++; } });
+            addLog(currentChannel, `🔄 ${state[currentChannel].tag} Reset ${count} ERROR tasks -> PENDING`);
+            renderAll();
+        }
+
+        function clearAllQueue() {
+            const count = state[currentChannel].queue.length;
+            state[currentChannel].queue = [];
+            addLog(currentChannel, `🧹 ${state[currentChannel].tag} Cleared queue (${count} items removed)`);
+            renderAll();
+        }
+
+        function rotateCookie(platform) {
+            const pool = state[currentChannel][platform];
+            pool.active = (pool.active % pool.total) + 1;
+            addLog(currentChannel, `🔄 [${currentChannel}] [${platform}] Rotated active cookie -> Slot ${pool.active}/${pool.total}`);
+            renderAll();
+        }
+
+        function simulateAuthAlert() {
+            const acc = state[currentChannel];
+            addLog(currentChannel, `❌ ${acc.tag} [ALERT] Vibes.ai session expired! Triggering LINE emergency alert...`);
+            showToast(
+                '🚨 [แจ้งเตือนด่วน: Cookie หลุด]',
+                `🏢 บัญชี: ${acc.label}\n🌐 แพลตฟอร์ม: Vibes.ai\n👉 กดปุ่ม Login เพื่อเก็บ Cookie ใหม่ได้ทันที`,
+                true
+            );
+        }
+
+        function openLoginModal(platform, color) {
+            const port = currentChannel === 'main' ? 3663 : 3333;
+            document.getElementById('modal-url').innerText = `http://localhost:${port}/api/login (${platform})`;
+            document.getElementById('modal-heading').innerText = `Login ${platform} (${state[currentChannel].label})`;
+            const saveBtn = document.getElementById('modal-save-btn');
+            saveBtn.style.backgroundColor = color;
+            saveBtn.innerText = `💾 SAVE ${platform.toUpperCase()} COOKIES & CLOSE`;
+            saveBtn.dataset.platform = platform;
+            document.getElementById('login-modal').classList.add('open');
+        }
+
+        function closeLoginModal() {
+            document.getElementById('login-modal').classList.remove('open');
+        }
+
+        function saveSimulatedCookie() {
+            const platform = document.getElementById('modal-save-btn').dataset.platform;
+            addLog(currentChannel, `✅ ${state[currentChannel].tag} Saved ${platform} session cookies via CDP!`);
+            closeLoginModal();
+            showToast('✅ บันทึก Cookie สำเร็จ!', `อัปเดต Session ของ ${platform} เรียบร้อย พร้อมรันงานต่อ`);
+        }
+
+        function clearTerminal() {
+            logs = [];
+            renderLogs();
+        }
+
+        function resetDemoState() {
+            state = initialChannelState();
+            addLog(currentChannel, `🔄 Demo sandbox state restored.`);
+            renderAll();
+        }
+
+        function toggleLang() {
+            lang = lang === 'th' ? 'en' : 'th';
+            document.getElementById('txt-banner').innerText = lang === 'th'
+                ? 'จำลองการทำงานระบบจริงบนเบราว์เซอร์ (คลิกทดสอบปุ่มต่างๆ ได้ทันที — ไม่มีข้อมูลลับจริง)'
+                : 'Interactive browser simulation (click any control below — safe mock data only)';
+            document.getElementById('txt-sim-title').innerText = lang === 'th'
+                ? '⚡ ทดสอบจำลอง Pipeline เจนคลิป AI & โพสต์ TikTok อัตโนมัติ'
+                : '⚡ Interactive End-to-End AI Video & Auto-Post Simulator';
+            document.getElementById('btn-run-pipeline').innerText = lang === 'th'
+                ? '🚀 เริ่มจำลอง Pipeline เต็มรูปแบบ'
+                : '🚀 Run Full Pipeline Demo';
+            document.getElementById('txt-queue-title').innerText = lang === 'th'
+                ? '📊 สถานะคิวงาน (Queue Overview)'
+                : '📊 Queue Overview';
+            document.getElementById('lbl-total').innerText = lang === 'th' ? 'งานทั้งหมด' : 'Total Jobs';
+            document.getElementById('lbl-pending').innerText = lang === 'th' ? 'รอดำเนินการ' : 'Pending';
+            document.getElementById('lbl-errors').innerText = lang === 'th' ? 'เคยติด Error' : 'Errors';
+            document.getElementById('btn-run-next').innerText = lang === 'th'
+                ? '🎬 สั่งรันงานถัดไปในคิวทันที (Run Queue)'
+                : '🎬 Run Next Pending Task';
+            document.getElementById('txt-cookie-title').innerText = lang === 'th'
+                ? '🍪 คุกกี้ & บัญชีสำรอง (Cookie Pools)'
+                : '🍪 Cookie Pools & Recovery';
+            document.getElementById('txt-log-title').innerText = lang === 'th'
+                ? '📜 บันทึกการทำงานสดจากเซิร์ฟเวอร์ (Live Terminal Logs)'
+                : '📜 Live Terminal Logs';
+            document.getElementById('txt-table-title').innerText = lang === 'th'
+                ? '📋 รายการงานในคิว (Queue Preview)'
+                : '📋 Queue Preview';
+            renderAll();
+        }
+
+        renderProductPicker();
+        renderAll();
+    </script>
+</body>
+</html>

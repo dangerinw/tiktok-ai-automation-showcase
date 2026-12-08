@@ -11,8 +11,9 @@
 [![Puppeteer](https://img.shields.io/badge/Puppeteer-Stealth_Automation-40B5A4?style=for-the-badge&logo=puppeteer&logoColor=white)](https://pptr.dev/)
 [![LINE Messaging API](https://img.shields.io/badge/LINE-Messaging_API-00C300?style=for-the-badge&logo=line&logoColor=white)](https://developers.line.biz/)
 [![n8n Ready](https://img.shields.io/badge/n8n-REST_API_Ready-EA4B71?style=for-the-badge&logo=n8n&logoColor=white)](https://n8n.io/)
+[![Live Demo](https://img.shields.io/badge/🚀_Live_Interactive_Demo-Open_Sandbox-22d3ee?style=for-the-badge)](https://dangerinw.github.io/tiktok-ai-automation-showcase/)
 
-[**🇺🇸 English**](./README.md) · [**🇹🇭 ภาษาไทย (Thai)**](./README.th.md) · [**📐 Architecture**](./docs/ARCHITECTURE.md) · [**🔌 API Spec**](./docs/API_SPEC.md)
+[**🚀 Live Interactive Demo**](https://dangerinw.github.io/tiktok-ai-automation-showcase/) · [**🇺🇸 English**](./README.md) · [**🇹🇭 ภาษาไทย (Thai)**](./README.th.md) · [**📐 Architecture**](./docs/ARCHITECTURE.md) · [**🔌 API Spec**](./docs/API_SPEC.md)
 
 > **Portfolio & Architecture Showcase:** This repository documents the architecture, REST API specification, and Live Control Dashboard of a production multi-account TikTok Affiliate AI Automation system. Core proprietary browser automation scripts are maintained in a private commercial repository.
 
@@ -31,6 +32,22 @@
 - **Resilient DOM & XPath Fallback Engine:** Multi-strategy selectors supporting both English and Thai TikTok Creator Center UIs, atomic queue persistence, and automatic 24h temp-file cleanup.
 - **Live Control Web Dashboard:** Browser-based control panel per account featuring live queue metrics, one-click cookie re-login, per-account streaming terminal logs, and error recovery controls.
 - **LINE Messaging API Alerting:** Instant push notifications on successful post/cart linking or urgent session expiry with one-click recovery URLs.
+
+---
+
+## ⚡ Interactive Live Demo (Sandbox)
+
+Try the **Multi-Account Dashboard, AI Pipeline Simulator, Cookie Pool Rotation & LINE Alert Preview** directly in your browser:
+
+<div align="center">
+
+[![Launch Interactive Demo](https://img.shields.io/badge/🚀_LAUNCH_INTERACTIVE_DEMO-Try_Now_on_GitHub_Pages-10b981?style=for-the-badge)](https://dangerinw.github.io/tiktok-ai-automation-showcase/)
+
+<a href="https://dangerinw.github.io/tiktok-ai-automation-showcase/">
+  <img src="./assets/demo-preview.gif" alt="Interactive Live Demo Preview" width="850" />
+</a>
+
+</div>
 
 ---
 

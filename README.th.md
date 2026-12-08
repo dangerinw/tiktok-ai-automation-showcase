@@ -6,7 +6,7 @@
 
 **แพลตฟอร์ม Automation ครบวงจรสำหรับ TikTok Affiliate: เจนภาพ/คลิป AI, โพสต์ออโต้, ปักตะกร้า, คุมหลายช่อง + แจ้งเตือน LINE**
 
-[**🇺🇸 English**](./README.md) · [**🇹🇭 ภาษาไทย (Thai)**](./README.th.md) · [**📐 สถาปัตยกรรมระบบ**](./docs/ARCHITECTURE.md) · [**🔌 คู่มือ API**](./docs/API_SPEC.md)
+[**🚀 ทดลองเล่น Live Demo**](https://dangerinw.github.io/tiktok-ai-automation-showcase/) · [**🇺🇸 English**](./README.md) · [**🇹🇭 ภาษาไทย (Thai)**](./README.th.md) · [**📐 สถาปัตยกรรมระบบ**](./docs/ARCHITECTURE.md) · [**🔌 คู่มือ API**](./docs/API_SPEC.md)
 
 > **Portfolio Showcase:** Repository นี้จัดทำขึ้นเพื่อแสดงสถาปัตยกรรมระบบ โครงสร้าง API และตัวอย่างหน้าจอ Dashboard ของระบบ Automation สำหรับงานจริง (ซอร์สโค้ดหลักฉบับเต็มเก็บเป็น Private สำหรับลูกค้าที่สั่งติดตั้ง)
 
@@ -40,6 +40,22 @@
 
 6. **📲 แจ้งเตือนผ่าน LINE Messaging API**
    - ส่งข้อความแจ้งเตือนเข้า LINE ทันทีเมื่อโพสต์สำเร็จ หรือเมื่อตรวจพบ Cookie หลุดพร้อมแนบลิงก์แก้ไข
+
+---
+
+## ⚡ ทดลองเล่น Interactive Live Demo บนเบราว์เซอร์
+
+ลองกดทดสอบ **จำลอง Pipeline เจนคลิป AI + ปักตะกร้า, สลับหลายช่อง, สลับ Cookie Pool และดูแจ้งเตือน LINE** ได้ทันทีผ่านลิงก์ด้านล่าง:
+
+<div align="center">
+
+[![Launch Interactive Demo](https://img.shields.io/badge/🚀_เปิดหน้า_LIVE_DEMO-คลิกทดลองเล่นระบบจริง-10b981?style=for-the-badge)](https://dangerinw.github.io/tiktok-ai-automation-showcase/)
+
+<a href="https://dangerinw.github.io/tiktok-ai-automation-showcase/">
+  <img src="./assets/demo-preview.gif" alt="Interactive Live Demo Preview" width="850" />
+</a>
+
+</div>
 
 ---
 
